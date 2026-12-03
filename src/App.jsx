@@ -1,4 +1,48 @@
-import './App.css'
+import { useState } from 'react'
+import {
+  AppBar,
+  Avatar,
+  Box,
+  Button,
+  Card,
+  CardActions,
+  CardContent,
+  CardMedia,
+  Chip,
+  Container,
+  Divider,
+  Drawer,
+  Grid,
+  IconButton,
+  List,
+  ListItem,
+  ListItemButton,
+  ListItemIcon,
+  ListItemText,
+  Paper,
+  Stack,
+  Toolbar,
+  Tooltip,
+  Typography,
+  useScrollTrigger,
+} from '@mui/material'
+import { useColorScheme } from '@mui/material/styles'
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
+import ArticleIcon from '@mui/icons-material/Article'
+import CheckCircleIcon from '@mui/icons-material/CheckCircle'
+import CodeIcon from '@mui/icons-material/Code'
+import DarkModeIcon from '@mui/icons-material/DarkMode'
+import EmailIcon from '@mui/icons-material/Email'
+import EmojiEventsIcon from '@mui/icons-material/EmojiEvents'
+import GitHubIcon from '@mui/icons-material/GitHub'
+import LanguageIcon from '@mui/icons-material/Language'
+import LightModeIcon from '@mui/icons-material/LightMode'
+import LinkedInIcon from '@mui/icons-material/LinkedIn'
+import MenuIcon from '@mui/icons-material/Menu'
+import OpenInNewIcon from '@mui/icons-material/OpenInNew'
+import SchoolIcon from '@mui/icons-material/School'
+import WorkIcon from '@mui/icons-material/Work'
+import YouTubeIcon from '@mui/icons-material/YouTube'
 
 const navigation = [
   { label: 'Home', href: '#home' },
@@ -117,6 +161,7 @@ const publications = [
     venue: 'Bioinformatics Advances',
     description:
       'This paper shows how to calculate distances under a four-parameter no strand-bias model called TK4 without relying on alignments or assemblies.',
+    link: 'https://academic.oup.com/bioinformaticsadvances/article/2/1/vbac055/6663762',
   },
 ]
 
@@ -132,6 +177,8 @@ const projects = [
       'Oracle database',
       'JavaScript and jQuery on the frontend',
     ],
+    link: 'https://cusbond.gov.bd/login',
+    linkLabel: 'Visit site',
   },
   {
     title: 'Parliament Resource Planning (PRP)',
@@ -286,254 +333,605 @@ const projects = [
   }
 ]
 
-function App() {
+
+const socialLinks = [
+  { label: 'Email', href: 'mailto:ahnaffaisalalavi@gmail.com', icon: <EmailIcon /> },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/ahnaf-faisal-94b4b01b6/', icon: <LinkedInIcon /> },
+  { label: 'GitHub', href: 'https://github.com/ahnaf005', icon: <GitHubIcon /> },
+  { label: 'Google Scholar', href: 'https://scholar.google.com/citations?user=kNNfEqUAAAAJ', icon: <SchoolIcon /> },
+]
+
+const quickFacts = [
+  { label: 'Current Program', lines: ['MSc in Computer Science, UC Davis', 'CGPA 4.00/4.00'] },
+  { label: 'Undergraduate', lines: ['BSc in Computer Science, BUET', 'CGPA 3.87/4.00'] },
+  { label: 'Industry', lines: ['Reve Systems and MarginEdge'] },
+]
+
+const NAV_HEIGHT = 64
+
+function externalProps(href) {
+  return href.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {}
+}
+
+function Section({ id, eyebrow, title, children, alt = false }) {
   return (
-    <div className="page-shell">
-      <header className="site-header">
-        <a className="brand" href="#home">
-          <span className="brand-mark">AF</span>
-          <span className="brand-copy">
-            <strong>Ahnaf Faisal</strong>
-            <span>Software Engineer and Graduate Student</span>
-          </span>
-        </a>
+    <Box
+      component="section"
+      id={id}
+      sx={{
+        py: { xs: 6, md: 10 },
+        scrollMarginTop: NAV_HEIGHT,
+        bgcolor: alt ? 'action.hover' : 'transparent',
+      }}
+    >
+      <Container maxWidth="lg">
+        <Box sx={{ mb: { xs: 4, md: 5 }, maxWidth: 760 }}>
+          <Typography variant="overline" color="primary">
+            {eyebrow}
+          </Typography>
+          <Typography variant="h4" component="h2" sx={{ fontSize: { xs: '1.6rem', md: '2.1rem' } }}>
+            {title}
+          </Typography>
+        </Box>
+        {children}
+      </Container>
+    </Box>
+  )
+}
 
-        <nav className="site-nav" aria-label="Primary">
-          {navigation.map((item) => (
-            <a key={item.href} href={item.href}>
-              {item.label}
-            </a>
-          ))}
-        </nav>
-      </header>
+function BulletList({ items, dense = false }) {
+  return (
+    <Box
+      component="ul"
+      sx={{
+        m: 0,
+        pl: 2.5,
+        color: 'text.secondary',
+        '& li': { mb: dense ? 0.75 : 1, lineHeight: 1.6 },
+        '& li::marker': { color: 'primary.main' },
+      }}
+    >
+      {items.map((item) => (
+        <Typography component="li" variant="body2" key={item}>
+          {item}
+        </Typography>
+      ))}
+    </Box>
+  )
+}
 
-      <main>
-        <section className="hero-section" id="home">
-          <div className="hero-copy">
-            <p className="eyebrow">Ahnaf Faisal</p>
-            <h1>Graduate student at UC Davis with full stack software experience.</h1>
-            <p className="hero-text">
-              Hi, I&apos;m Ahnaf Faisal, Hi, a Masters graduate in Computer Science 
-              from UC Davis. 
+function ColorModeToggle() {
+  const { mode, systemMode, setMode } = useColorScheme()
+  const resolved = mode === 'system' ? systemMode : mode
+  if (!resolved) return null
+  const next = resolved === 'dark' ? 'light' : 'dark'
 
-            </p>
-            <p className="hero-text">
-              I also have three years of work experience in the software industry as 
-              a full stack engineer. 
+  return (
+    <Tooltip title={`Switch to ${next} mode`}>
+      <IconButton onClick={() => setMode(next)} color="inherit" aria-label={`Switch to ${next} mode`}>
+        {resolved === 'dark' ? <LightModeIcon /> : <DarkModeIcon />}
+      </IconButton>
+    </Tooltip>
+  )
+}
+
+function Header() {
+  const [open, setOpen] = useState(false)
+  const scrolled = useScrollTrigger({ disableHysteresis: true, threshold: 8 })
+
+  return (
+    <AppBar
+      position="sticky"
+      color="inherit"
+      elevation={scrolled ? 2 : 0}
+      sx={(theme) => ({
+        backdropFilter: 'blur(12px)',
+        backgroundColor: `rgba(${theme.vars.palette.background.paperChannel} / 0.85)`,
+        borderBottom: 1,
+        borderColor: 'divider',
+      })}
+    >
+      <Container maxWidth="lg">
+        <Toolbar disableGutters sx={{ minHeight: NAV_HEIGHT, gap: 2 }}>
+          <Stack
+            direction="row"
+            spacing={1.5}
+            component="a"
+            href="#home"
+            sx={{ alignItems: 'center', textDecoration: 'none', color: 'inherit', flexGrow: 1 }}
+          >
+            <Avatar sx={{ bgcolor: 'primary.main', width: 40, height: 40, fontSize: '0.95rem', fontWeight: 700 }}>
+              AF
+            </Avatar>
+            <Box>
+              <Typography variant="subtitle1" sx={{ fontWeight: 700, lineHeight: 1.2 }}>
+                Ahnaf Faisal
+              </Typography>
+              <Typography variant="caption" color="text.secondary" sx={{ display: { xs: 'none', sm: 'block' } }}>
+                Software Engineer and Graduate Student
+              </Typography>
+            </Box>
+          </Stack>
+
+          <Stack direction="row" spacing={0.5} component="nav" aria-label="Primary" sx={{ display: { xs: 'none', md: 'flex' } }}>
+            {navigation.map((item) => (
+              <Button key={item.href} href={item.href} color="inherit">
+                {item.label}
+              </Button>
+            ))}
+          </Stack>
+
+          <ColorModeToggle />
+
+          <IconButton
+            color="inherit"
+            aria-label="Open navigation"
+            onClick={() => setOpen(true)}
+            sx={{ display: { md: 'none' } }}
+          >
+            <MenuIcon />
+          </IconButton>
+        </Toolbar>
+      </Container>
+
+      <Drawer anchor="right" open={open} onClose={() => setOpen(false)}>
+        <Box sx={{ width: 240 }} role="presentation">
+          <Typography variant="overline" color="text.secondary" sx={{ display: 'block', px: 2, pt: 2 }}>
+            Navigate
+          </Typography>
+          <List>
+            {navigation.map((item) => (
+              <ListItemButton key={item.href} component="a" href={item.href} onClick={() => setOpen(false)}>
+                <ListItemText primary={item.label} />
+              </ListItemButton>
+            ))}
+          </List>
+        </Box>
+      </Drawer>
+    </AppBar>
+  )
+}
+
+function Hero() {
+  return (
+    <Box
+      component="section"
+      id="home"
+      sx={(theme) => ({
+        scrollMarginTop: NAV_HEIGHT,
+        py: { xs: 5, md: 10 },
+        background: `radial-gradient(circle at 10% 0%, rgba(${theme.vars.palette.secondary.mainChannel} / 0.12), transparent 40%),
+          radial-gradient(circle at 90% 10%, rgba(${theme.vars.palette.primary.mainChannel} / 0.14), transparent 40%)`,
+      })}
+    >
+      <Container maxWidth="lg">
+        <Grid container spacing={{ xs: 4, md: 8 }} sx={{ alignItems: 'center' }}>
+          <Grid size={{ xs: 12, md: 7 }} sx={{ order: { xs: 2, md: 1 } }}>
+            <Typography variant="overline" color="primary">
+              Ahnaf Faisal
+            </Typography>
+            <Typography variant="h2" component="h1" sx={{ fontSize: { xs: '2.2rem', sm: '2.8rem', md: '3.4rem' }, lineHeight: 1.1, mb: 3 }}>
+              Graduate student at UC Davis with full stack software experience.
+            </Typography>
+            <Typography variant="body1" color="text.secondary" sx={{ fontSize: '1.1rem', mb: 1.5 }}>
+              Hi, I&apos;m Ahnaf Faisal, a Masters graduate in Computer Science from UC Davis.
+            </Typography>
+            <Typography variant="body1" color="text.secondary" sx={{ fontSize: '1.1rem' }}>
+              I also have three years of work experience in the software industry as a full stack engineer.
               I am currently under OPT Work Authorization and looking for opportunities.
-            </p>
+            </Typography>
 
-            <div className="hero-actions">
-              <a className="button button-primary" href="#projects">
+            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ my: 4 }}>
+              <Button variant="contained" size="large" href="#projects" endIcon={<ArrowForwardIcon />}>
                 View Projects
-              </a>
-              <a className="button button-secondary" href="#publications">
+              </Button>
+              <Button variant="outlined" size="large" href="#publications" startIcon={<ArticleIcon />}>
                 Read Publication
-              </a>
-            </div>
+              </Button>
+            </Stack>
 
-            <div className="hero-social">
-              <a href="mailto:ahnaffaisalalavi@gmail.com">Email</a>
-              <a href="https://www.linkedin.com/in/ahnaf-faisal-94b4b01b6/" target="_blank" rel="noreferrer">LinkedIn</a>
-              <a href="https://github.com/ahnaf005" target="_blank" rel="noreferrer">GitHub</a>
-              <a href="https://scholar.google.com/citations?user=kNNfEqUAAAAJ" target="_blank" rel="noreferrer">Scholar</a>
-            </div>
-
-            <ul className="highlight-list">
-              {highlights.map((item) => (
-                <li key={item}>{item}</li>
+            <Stack direction="row" spacing={1} sx={{ mb: 4 }}>
+              {socialLinks.map((link) => (
+                <Tooltip title={link.label} key={link.label}>
+                  <IconButton
+                    href={link.href}
+                    aria-label={link.label}
+                    {...externalProps(link.href)}
+                    sx={{ border: 1, borderColor: 'divider', color: 'text.secondary', '&:hover': { color: 'primary.main' } }}
+                  >
+                    {link.icon}
+                  </IconButton>
+                </Tooltip>
               ))}
-            </ul>
-          </div>
+            </Stack>
 
-          <div className="hero-visual">
-            <div className="portrait-frame">
-              <img
+            <Stack spacing={1.25}>
+              {highlights.map((item) => (
+                <Stack direction="row" spacing={1.25} key={item} sx={{ alignItems: 'center' }}>
+                  <CheckCircleIcon color="primary" fontSize="small" />
+                  <Typography variant="body1">{item}</Typography>
+                </Stack>
+              ))}
+            </Stack>
+          </Grid>
+
+          <Grid size={{ xs: 12, md: 5 }} sx={{ order: { xs: 1, md: 2 } }}>
+            <Box sx={{ position: 'relative', maxWidth: { xs: 420, md: 'none' }, mx: 'auto' }}>
+              <Box
+                component="img"
                 src="/profile_picture.jpg"
                 alt="Ahnaf Faisal standing by the coastline"
+                sx={{
+                  display: 'block',
+                  width: '100%',
+                  aspectRatio: '4 / 5',
+                  objectFit: 'cover',
+                  objectPosition: 'center top',
+                  borderRadius: 4,
+                  boxShadow: 8,
+                }}
               />
-            </div>
-            <div className="hero-card">
-              <span>Current Stage</span>
-              <strong>Graduated from UC Davis and exploring next opportunities.</strong>
-            </div>
-          </div>
-        </section>
+              <Paper
+                elevation={6}
+                sx={{ position: 'absolute', left: 16, right: 16, bottom: 16, p: 2, borderRadius: 3 }}
+              >
+                <Typography variant="overline" color="text.secondary" sx={{ lineHeight: 1.5 }}>
+                  Current Stage
+                </Typography>
+                <Typography variant="subtitle1" sx={{ fontWeight: 600, lineHeight: 1.4 }}>
+                  Graduated from UC Davis and exploring next opportunities.
+                </Typography>
+              </Paper>
+            </Box>
+          </Grid>
+        </Grid>
+      </Container>
+    </Box>
+  )
+}
 
-        <section className="content-section about-section" id="about">
-          <div className="section-heading">
-            <p className="eyebrow">About</p>
-            <h2>From BUET to industry to graduate study at UC Davis.</h2>
-          </div>
+function About() {
+  return (
+    <Section id="about" eyebrow="About" title="From BUET to industry to graduate study at UC Davis." alt>
+      <Grid container spacing={3}>
+        <Grid size={{ xs: 12, md: 7 }}>
+          <Card sx={{ height: '100%' }}>
+            <CardContent sx={{ p: { xs: 2.5, md: 4 } }}>
+              <Stack spacing={2}>
+                <Typography color="text.secondary">
+                  From childhood, I was drawn to computers and always dreamed of studying them deeply. That came to
+                  fruition when I stood 8th in the BUET admission test and earned the privilege to study Computer
+                  Science and Engineering.
+                </Typography>
+                <Typography color="text.secondary">
+                  I had the opportunity to work under Dr. Md. Shamsuzzoha Bayzid for my bioinformatics thesis. After
+                  graduating with an excellent result, I started my career as a software engineer at Reve Systems in
+                  Bangladesh and later worked remotely as a software engineer for MarginEdge.
+                </Typography>
+                <Typography color="text.secondary">
+                  I am now pursuing new opportunities after graduating from UC Davis with MS in Computer Sciense
+                </Typography>
+              </Stack>
+            </CardContent>
+          </Card>
+        </Grid>
 
-          <div className="about-grid">
-            <article className="panel">
-              <p>
-                From childhood, I was drawn to computers and always dreamed of
-                studying them deeply. That came to fruition when I stood 8th in
-                the BUET admission test and earned the privilege to study
-                Computer Science and Engineering.
-              </p>
-              <p>
-                I had the opportunity to work under Dr. Md. Shamsuzzoha Bayzid
-                for my bioinformatics thesis. After graduating with an excellent
-                result, I started my career as a software engineer at Reve
-                Systems in Bangladesh and later worked remotely as a software
-                engineer for MarginEdge.
-              </p>
-              <p>
-                I am now pursuing new opportunities after graduating from UC Davis with 
-                MS in Computer Sciense
-              </p>
-            </article>
-
-            <aside className="panel detail-panel">
-              <h3>Quick Facts</h3>
-              <dl>
-                <div>
-                  <dt>Current Program</dt>
-                  <dd>MSc in Computer Science, UC Davis</dd>
-                  <dd>CGPA 4.00/4.00</dd>
-                </div>
-                <div>
-                  <dt>Undergraduate</dt>
-                  <dd>BSc in Computer Science, BUET</dd>
-                  <dd>CGPA 3.87/4.00</dd>
-                </div>
-                <div>
-                  <dt>Industry</dt>
-                  <dd>Reve Systems and MarginEdge</dd>
-                </div>
-              </dl>
-            </aside>
-          </div>
-
-          <article className="panel tools-panel">
-            <h3>Education</h3>
-            <div className="timeline-list">
-              {timeline.education.map((item) => (
-                <div className="timeline-item" key={`${item.period}-${item.title}`}>
-                  <p className="timeline-period">{item.period}</p>
-                  <strong>{item.title}</strong>
-                  <p>{item.org}</p>
-                  {item.note ? <p>{item.note}</p> : null}
-                </div>
-              ))}
-            </div>
-          </article>
-
-          <article className="panel tools-panel">
-            <h3>Work Experience</h3>
-            <div className="work-grid">
-              {timeline.work.map((item) => (
-                <div className="work-card" key={`${item.period}-${item.org}`}>
-                  <p className="timeline-period">{item.period}</p>
-                  <strong className="work-title">{item.title}</strong>
-                  <p className="work-org">{item.org}</p>
-                  <ul className="work-bullets">
-                    {item.bullets.map((b) => (
-                      <li key={b}>{b}</li>
+        <Grid size={{ xs: 12, md: 5 }}>
+          <Card sx={{ height: '100%' }}>
+            <CardContent sx={{ p: { xs: 2.5, md: 4 } }}>
+              <Typography variant="h6" component="h3" sx={{ mb: 2 }}>
+                Quick Facts
+              </Typography>
+              <Stack spacing={2} divider={<Divider flexItem />}>
+                {quickFacts.map((fact) => (
+                  <Box key={fact.label}>
+                    <Typography variant="overline" color="primary" sx={{ lineHeight: 1.6 }}>
+                      {fact.label}
+                    </Typography>
+                    {fact.lines.map((line) => (
+                      <Typography key={line} variant="body2">
+                        {line}
+                      </Typography>
                     ))}
-                  </ul>
-                  <div className="stack-tags">
-                    {item.stack.map((tag) => (
-                      <span className="stack-tag" key={tag}>{tag}</span>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </article>
+                  </Box>
+                ))}
+              </Stack>
+            </CardContent>
+          </Card>
+        </Grid>
 
-          <div className="panel tools-panel">
-            <h3>Honors and Achievements</h3>
-            <ul className="tool-list single-column">
-              {timeline.achievements.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </div>
-        </section>
+        <Grid size={12}>
+          <Card>
+            <CardContent sx={{ p: { xs: 2.5, md: 4 } }}>
+              <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', mb: 3 }}>
+                <SchoolIcon color="primary" />
+                <Typography variant="h6" component="h3">
+                  Education
+                </Typography>
+              </Stack>
+              <Grid container spacing={2}>
+                {timeline.education.map((item) => (
+                  <Grid size={{ xs: 12, sm: 6 }} key={`${item.period}-${item.title}`}>
+                    <Box sx={{ pl: 2, borderLeft: 3, borderColor: 'primary.main', height: '100%' }}>
+                      <Typography variant="caption" color="primary" sx={{ fontWeight: 600, letterSpacing: '0.08em' }}>
+                        {item.period}
+                      </Typography>
+                      <Typography variant="subtitle1" sx={{ fontWeight: 600, lineHeight: 1.35 }}>
+                        {item.title}
+                      </Typography>
+                      <Typography variant="body2" color="text.secondary">
+                        {item.org}
+                      </Typography>
+                      {item.note ? <Chip label={item.note} size="small" variant="outlined" sx={{ mt: 1 }} /> : null}
+                    </Box>
+                  </Grid>
+                ))}
+              </Grid>
+            </CardContent>
+          </Card>
+        </Grid>
 
-        <section className="content-section" id="skills">
-          <div className="section-heading">
-            <p className="eyebrow">Skills</p>
-            <h2>Tools, languages, frameworks, and environments used across coursework and industry work.</h2>
-          </div>
+        <Grid size={12}>
+          <Card>
+            <CardContent sx={{ p: { xs: 2.5, md: 4 } }}>
+              <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', mb: 3 }}>
+                <WorkIcon color="primary" />
+                <Typography variant="h6" component="h3">
+                  Work Experience
+                </Typography>
+              </Stack>
+              <Grid container spacing={3}>
+                {timeline.work.map((item) => (
+                  <Grid size={{ xs: 12, md: 6 }} key={`${item.period}-${item.org}`}>
+                    <Paper variant="outlined" sx={{ p: { xs: 2, md: 3 }, height: '100%', display: 'flex', flexDirection: 'column' }}>
+                      <Typography variant="caption" color="primary" sx={{ fontWeight: 600, letterSpacing: '0.08em' }}>
+                        {item.period}
+                      </Typography>
+                      <Typography variant="h6" component="h4">
+                        {item.title}
+                      </Typography>
+                      <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 2 }}>
+                        {item.org}
+                      </Typography>
+                      <Box sx={{ flexGrow: 1 }}>
+                        <BulletList items={item.bullets} />
+                      </Box>
+                      <Divider sx={{ my: 2 }} />
+                      <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 0.75 }}>
+                        {item.stack.map((tag) => (
+                          <Chip key={tag} label={tag} size="small" color="primary" variant="outlined" />
+                        ))}
+                      </Stack>
+                    </Paper>
+                  </Grid>
+                ))}
+              </Grid>
+            </CardContent>
+          </Card>
+        </Grid>
 
-          <div className="skill-grid">
-            {skills.map((skill) => (
-              <article className="panel skill-card" key={skill.title}>
-                <h3>{skill.title}</h3>
-                <ul className="skill-chips">
+        <Grid size={12}>
+          <Card>
+            <CardContent sx={{ p: { xs: 2.5, md: 4 } }}>
+              <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', mb: 1 }}>
+                <EmojiEventsIcon color="secondary" />
+                <Typography variant="h6" component="h3">
+                  Honors and Achievements
+                </Typography>
+              </Stack>
+              <List disablePadding>
+                {timeline.achievements.map((item) => (
+                  <ListItem key={item} disableGutters>
+                    <ListItemIcon sx={{ minWidth: 36 }}>
+                      <CheckCircleIcon color="secondary" fontSize="small" />
+                    </ListItemIcon>
+                    <ListItemText primary={item} />
+                  </ListItem>
+                ))}
+              </List>
+            </CardContent>
+          </Card>
+        </Grid>
+      </Grid>
+    </Section>
+  )
+}
+
+function Skills() {
+  return (
+    <Section
+      id="skills"
+      eyebrow="Skills"
+      title="Tools, languages, frameworks, and environments used across coursework and industry work."
+    >
+      <Grid container spacing={2.5}>
+        {skills.map((skill) => (
+          <Grid size={{ xs: 12, sm: 6, md: 4 }} key={skill.title}>
+            <Card sx={{ height: '100%' }}>
+              <CardContent>
+                <Typography variant="subtitle1" component="h3" sx={{ fontWeight: 700, mb: 1.5 }}>
+                  {skill.title}
+                </Typography>
+                <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 0.75 }}>
                   {skill.items.map((item) => (
-                    <li key={item}>{item}</li>
+                    <Chip key={item} label={item} size="small" />
                   ))}
-                </ul>
-              </article>
-            ))}
-          </div>
-        </section>
+                </Stack>
+              </CardContent>
+            </Card>
+          </Grid>
+        ))}
+      </Grid>
+    </Section>
+  )
+}
 
-        <section className="content-section" id="publications">
-          <div className="section-heading">
-            <p className="eyebrow">Publications</p>
-            <h2>Papers published.</h2>
-          </div>
-
-          <div className="card-grid publication-grid">
-            {publications.map((item) => (
-              <article className="panel publication-card" key={item.title}>
-                <h3>{item.title}</h3>
-                <p>{item.authors}</p>
-                <p>{item.venue}</p>
-                <p>{item.description}</p>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section className="content-section" id="projects">
-          <div className="section-heading">
-            <p className="eyebrow">Projects</p>
-            <h2>Industry systems, course projects, and research-oriented software work.</h2>
-          </div>
-
-          <div className="project-grid">
-            {projects.map((project) => (
-              <article className="project-card" key={project.title}>
-                <div className="project-image-wrap">
-                  {project.image ? (
-                    <img src={project.image} alt={project.title} />
-                  ) : (
-                    <div className="project-placeholder">
-                      <span>{project.meta}</span>
-                      <strong>{project.title}</strong>
-                    </div>
-                  )}
-                </div>
-                <div className="project-copy">
-                  <p className="project-meta">{project.meta}</p>
-                  <h3>{project.title}</h3>
-                  <p>{project.description}</p>
-                  <ul className="project-bullets">
-                    {project.bullets.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
-                  {project.link ? (
-                    <a href={project.link} target="_blank" rel="noreferrer">
-                      {project.linkLabel ?? 'Open link'}
-                    </a>
+function Publications() {
+  return (
+    <Section id="publications" eyebrow="Publications" title="Papers published." alt>
+      <Stack spacing={2.5}>
+        {publications.map((item) => (
+          <Card key={item.title}>
+            <CardContent sx={{ p: { xs: 2.5, md: 4 } }}>
+              <Stack direction="row" spacing={2} sx={{ alignItems: 'flex-start' }}>
+                <Avatar sx={{ bgcolor: 'primary.main', display: { xs: 'none', sm: 'flex' } }}>
+                  <ArticleIcon />
+                </Avatar>
+                <Box>
+                  <Chip label={item.venue} size="small" color="primary" sx={{ mb: 1.5 }} />
+                  <Typography variant="h6" component="h3" sx={{ lineHeight: 1.35, mb: 1 }}>
+                    {item.title}
+                  </Typography>
+                  <Typography variant="body2" sx={{ fontStyle: 'italic', mb: 1.5 }}>
+                    {item.authors}
+                  </Typography>
+                  <Typography color="text.secondary">{item.description}</Typography>
+                  {item.link ? (
+                    <Button
+                      href={item.link}
+                      target="_blank"
+                      rel="noreferrer"
+                      variant="outlined"
+                      endIcon={<OpenInNewIcon fontSize="small" />}
+                      sx={{ mt: 2.5 }}
+                    >
+                      Read Paper
+                    </Button>
                   ) : null}
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
+                </Box>
+              </Stack>
+            </CardContent>
+          </Card>
+        ))}
+      </Stack>
+    </Section>
+  )
+}
 
+function ProjectCard({ project }) {
+  const linkIcon = project.link?.includes('github.com') ? (
+    <GitHubIcon />
+  ) : project.link?.includes('youtu') ? (
+    <YouTubeIcon />
+  ) : (
+    <LanguageIcon />
+  )
+
+  return (
+    <Card
+      sx={{
+        height: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+        transition: 'transform 180ms ease, box-shadow 180ms ease',
+        '&:hover': { transform: 'translateY(-4px)', boxShadow: 6 },
+      }}
+    >
+      {project.image ? (
+        <CardMedia component="img" image={project.image} alt={project.title} sx={{ height: 200, objectFit: 'cover', objectPosition: 'top' }} />
+      ) : (
+        <Box
+          sx={(theme) => ({
+            height: 200,
+            p: 3,
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'flex-end',
+            color: '#fff',
+            background: `linear-gradient(140deg, ${theme.vars.palette.primary.main}, ${theme.vars.palette.primary.dark})`,
+          })}
+        >
+          <CodeIcon sx={{ fontSize: 36, opacity: 0.85, mb: 1 }} />
+          <Typography variant="h6" sx={{ lineHeight: 1.25 }}>
+            {project.title}
+          </Typography>
+        </Box>
+      )}
+
+      <CardContent sx={{ flexGrow: 1 }}>
+        <Typography variant="overline" color="primary" sx={{ display: 'block', lineHeight: 1.5, mb: 0.5 }}>
+          {project.meta}
+        </Typography>
+        <Typography variant="h6" component="h3" sx={{ lineHeight: 1.3, mb: 1 }}>
+          {project.title}
+        </Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+          {project.description}
+        </Typography>
+        <BulletList items={project.bullets} dense />
+      </CardContent>
+
+      {project.link ? (
+        <CardActions sx={{ px: 2, pb: 2 }}>
+          <Button
+            href={project.link}
+            target="_blank"
+            rel="noreferrer"
+            startIcon={linkIcon}
+            endIcon={<OpenInNewIcon fontSize="small" />}
+          >
+            {project.linkLabel ?? 'View on GitHub'}
+          </Button>
+        </CardActions>
+      ) : null}
+    </Card>
+  )
+}
+
+function Projects() {
+  return (
+    <Section id="projects" eyebrow="Projects" title="Industry systems, course projects, and research-oriented software work.">
+      <Grid container spacing={3}>
+        {projects.map((project) => (
+          <Grid size={{ xs: 12, sm: 6, lg: 4 }} key={project.title}>
+            <ProjectCard project={project} />
+          </Grid>
+        ))}
+      </Grid>
+    </Section>
+  )
+}
+
+function Footer() {
+  return (
+    <Box component="footer" sx={{ borderTop: 1, borderColor: 'divider', py: 4 }}>
+      <Container maxWidth="lg">
+        <Stack
+          direction={{ xs: 'column', sm: 'row' }}
+          spacing={2}
+          sx={{ alignItems: 'center', justifyContent: 'space-between' }}
+        >
+          <Typography variant="body2" color="text.secondary">
+            © {new Date().getFullYear()} Ahnaf Faisal
+          </Typography>
+          <Stack direction="row" spacing={0.5}>
+            {socialLinks.map((link) => (
+              <Tooltip title={link.label} key={link.label}>
+                <IconButton href={link.href} aria-label={link.label} size="small" {...externalProps(link.href)}>
+                  {link.icon}
+                </IconButton>
+              </Tooltip>
+            ))}
+          </Stack>
+        </Stack>
+      </Container>
+    </Box>
+  )
+}
+
+function App() {
+  return (
+    <>
+      <Header />
+      <main>
+        <Hero />
+        <About />
+        <Skills />
+        <Publications />
+        <Projects />
       </main>
-    </div>
+      <Footer />
+    </>
   )
 }
 
