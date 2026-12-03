@@ -609,7 +609,7 @@ function About() {
                   Bangladesh and later worked remotely as a software engineer for MarginEdge.
                 </Typography>
                 <Typography color="text.secondary">
-                  I am now pursuing new opportunities after graduating from UC Davis with MS in Computer Sciense
+                  I am now pursuing new opportunities after graduating from UC Davis with an MS in Computer Science.
                 </Typography>
               </Stack>
             </CardContent>
