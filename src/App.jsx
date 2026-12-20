@@ -40,9 +40,12 @@ import LightModeIcon from '@mui/icons-material/LightMode'
 import LinkedInIcon from '@mui/icons-material/LinkedIn'
 import MenuIcon from '@mui/icons-material/Menu'
 import OpenInNewIcon from '@mui/icons-material/OpenInNew'
+import PlayArrowIcon from '@mui/icons-material/PlayArrow'
 import SchoolIcon from '@mui/icons-material/School'
 import WorkIcon from '@mui/icons-material/Work'
 import YouTubeIcon from '@mui/icons-material/YouTube'
+import tableTennisImage from './assets/table-tennis.png'
+import tabwaveImage from './assets/panel-wave.png'
 
 const navigation = [
   { label: 'Home', href: '#home' },
@@ -330,7 +333,39 @@ const projects = [
       'Deployed on Vercel',
     ],
     link: 'https://github.com/ahnaf005/dx-ball-game',
-  }
+    playLink: 'https://dx-ball-game.vercel.app/',
+  },
+  {
+    title: 'Table Tennis Game',
+    image: tableTennisImage,
+    meta: 'Personal Project',
+    description:
+      'A 3D single-player table tennis game for the browser, where the way you swing the mouse decides the shot: power, topspin, slice, or sidespin.',
+    bullets: [
+      'Custom ball physics with gravity, air drag, and spin, running at a fixed 240 steps per second',
+      'AI opponent with three difficulty levels that predicts the ball and plans its shots using the same physics',
+      'Full match rules and scoring, plus a practice mode against a ball machine',
+      'Built with TypeScript, Three.js, React, MUI, and Vite, tested with Vitest, and deployed on Vercel',
+    ],
+    link: 'https://github.com/ahnaf005/Table-Tennis-Game',
+    playLink: 'https://table-tennis-game-omega.vercel.app/',
+  },
+  {
+    title: 'Tabwave - Audio Visualizer Extension',
+    image: tabwaveImage,
+    imagePosition: 'center 29%',
+    meta: 'Personal Project',
+    description:
+      'A browser extension for Chromium browsers that adds a real-time audio visualizer and a 5-band equalizer to whatever a tab is playing.',
+    bullets: [
+      'Bars, radial, and wave visualizer modes with four color themes',
+      'Equalizer with presets and master gain that changes the sound you hear',
+      'Draggable, resizable page overlay that also works in fullscreen',
+      'Audio is analyzed locally in the browser, with nothing recorded or sent anywhere',
+      'Built with TypeScript, WXT, Web Audio, and Canvas 2D',
+    ],
+    link: 'https://github.com/ahnaf005/audio-visualizer',
+  },
 ]
 
 
@@ -828,7 +863,12 @@ function ProjectCard({ project }) {
       }}
     >
       {project.image ? (
-        <CardMedia component="img" image={project.image} alt={project.title} sx={{ height: 200, objectFit: 'cover', objectPosition: 'top' }} />
+        <CardMedia
+          component="img"
+          image={project.image}
+          alt={project.title}
+          sx={{ height: 200, objectFit: 'cover', objectPosition: project.imagePosition ?? 'top' }}
+        />
       ) : (
         <Box
           sx={(theme) => ({
@@ -863,6 +903,18 @@ function ProjectCard({ project }) {
 
       {project.link ? (
         <CardActions sx={{ px: 2, pb: 2 }}>
+          {project.playLink ? (
+            <Button
+              href={project.playLink}
+              target="_blank"
+              rel="noreferrer"
+              variant="contained"
+              startIcon={<PlayArrowIcon />}
+              aria-label={`Play ${project.title}`}
+            >
+              Play
+            </Button>
+          ) : null}
           <Button
             href={project.link}
             target="_blank"
